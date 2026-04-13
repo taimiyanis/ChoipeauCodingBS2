@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Choixpeau Magique — Poudlard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d1a; color: #e8e4f0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .container { width: 100%; max-width: 560px; background: #16162a; border: 1px solid #2a2a4a; border-radius: 16px; padding: 2rem 1.75rem; position: relative; overflow: hidden; }
+  .stars { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; opacity: 0; animation: twinkle 3s infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 0; } 50% { opacity: 0.5; } }
+  .content { position: relative; z-index: 1; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .title-area { text-align: center; margin-bottom: 2rem; }
+  .hat-wrap { display: inline-block; font-size: 52px; margin-bottom: 0.5rem; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .hat-thinking { animation: think 0.6s ease-in-out infinite alternate !important; }
+  @keyframes think { 0% { transform: rotate(-8deg); } 100% { transform: rotate(8deg) translateY(-4px); } }
+  h1 { font-size: 22px; font-weight: 600; color: #c8b8f8; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 13px; color: #7a7a9a; }
+  .input-box { max-width: 320px; margin: 0 auto 1.5rem; }
+  .input-box label { display: block; font-size: 13px; color: #9a8ab8; margin-bottom: 6px; }
+  .input-box input { width: 100%; padding: 10px 14px; font-size: 15px; border: 1px solid #2a2a4a; border-radius: 10px; background: #0d0d1a; color: #e8e4f0; outline: none; transition: border-color 0.2s; }
+  .input-box input:focus { border-color: #7f77dd; }
+  .btn-primary { display: block; margin: 0 auto; padding: 11px 36px; font-size: 15px; font-weight: 500; border: 1px solid #7f77dd; border-radius: 10px; background: #2a2060; color: #c8b8f8; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: #3a2a80; }
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #7a7a9a; margin-bottom: 6px; }
+  .progress-bar { height: 4px; background: #2a2a4a; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #7f77dd, #c060c0); border-radius: 2px; transition: width 0.4s ease; }
+  .q-text { font-size: 16px; font-weight: 500; margin-bottom: 1.25rem; line-height: 1.55; color: #e8e4f0; }
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choice-btn { padding: 12px 16px; text-align: left; font-size: 14px; border: 1px solid #2a2a4a; border-radius: 10px; background: #0d0d1a; color: #c8c0e0; cursor: pointer; line-height: 1.5; transition: border-color 0.15s, background 0.15s; }
+  .choice-btn:hover { border-color: #7f77dd; background: #1a1640; color: #e8e4f0; }
+  .choice-btn.selected { border-color: #7f77dd; background: #2a2060; color: #c8b8f8; }
+  .result-header { text-align: center; margin-bottom: 1.5rem; }
+  .result-greeting { font-size: 13px; color: #7a7a9a; margin-bottom: 0.5rem; }
+  .house-badge { display: inline-block; padding: 6px 20px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 0.5rem; }
+  .result-house-name { font-size: 24px; font-weight: 600; color: #c8b8f8; margin-bottom: 0.25rem; }
+  .result-house-desc { font-size: 13px; color: #7a7a9a; }
+  .divider { border: none; border-top: 1px solid #2a2a4a; margin: 1.25rem 0; }
+  .section-label { font-size: 12px; font-weight: 500; color: #7a7a9a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; }
+  .score-row { margin-bottom: 10px; }
+  .score-label-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .score-label { font-weight: 500; color: #c8c0e0; }
+  .score-pct { color: #7a7a9a; font-size: 12px; }
+  .score-track { height: 8px; background: #2a2a4a; border-radius: 4px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 4px; transition: width 0.9s cubic-bezier(.25,.8,.25,1); }
+  .char-card { border: 1px solid #2a2a4a; border-radius: 12px; padding: 1rem 1.25rem; background: #0d0d1a; margin-bottom: 1.25rem; }
+  .char-name { font-size: 18px; font-weight: 600; color: #c8b8f8; margin-bottom: 0.25rem; }
+  .char-desc { font-size: 13px; color: #9a8ab8; margin-bottom: 0.75rem; line-height: 1.5; }
+  .char-traits { display: flex; flex-wrap: wrap; gap: 6px; }
+  .trait-pill { font-size: 12px; padding: 3px 10px; border-radius: 10px; border: 1px solid #2a2a4a; color: #9a8ab8; background: #16162a; }
+  .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #1e1e34; font-size: 13px; }
+  .lb-name { color: #c8c0e0; font-weight: 500; }
+  .lb-meta { color: #7a7a9a; font-size: 12px; }
+  .lb-badge { padding: 2px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .lb-empty { font-size: 13px; color: #7a7a9a; text-align: center; padding: 0.75rem 0; }
+  .share-box { background: #0d0d1a; border: 1px solid #2a2a4a; border-radius: 10px; padding: 0.75rem 1rem; font-size: 13px; color: #9a8ab8; margin-bottom: 1rem; line-height: 1.5; cursor: pointer; white-space: pre-line; transition: border-color 0.2s; }
+  .share-box:hover { border-color: #7f77dd; }
+  .share-hint { font-size: 11px; color: #5a5a7a; margin-top: 0.5rem; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-secondary { flex: 1; padding: 10px; text-align: center; font-size: 13px; border: 1px solid #2a2a4a; border-radius: 10px; background: transparent; color: #7a7a9a; cursor: pointer; transition: background 0.2s; }
+  .btn-secondary:hover { background: #1e1e34; color: #c8c0e0; }
+  .radar-canvas-wrap { text-align: center; margin-bottom: 1rem; }
+  .copied-toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(8px); background: #2a2060; color: #c8b8f8; border: 1px solid #7f77dd; padding: 8px 20px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 999; }
+  .copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #lb-section { margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="stars" id="stars"></div>
+  <div class="content">
+
+    <div id="screen-welcome" class="screen active">
+      <div class="title-area">
+        <div class="hat-wrap">🎩</div>
+        <h1>Le Choixpeau Magique</h1>
+        <p class="subtitle">15 questions pour révéler ta maison de Poudlard</p>
+      </div>
+      <div class="input-box">
+        <label for="user-name">Ton prénom</label>
+        <input id="user-name" type="text" placeholder="Ex : Hermione" maxlength="40" />
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">Commencer le tri →</button>
+      <div id="lb-section" style="display:none">
+        <hr class="divider">
+        <div class="section-label">Tableau des maisons</div>
+        <div id="lb-list"></div>
+        <div style="margin-top:0.5rem;font-size:11px;color:#5a5a7a;text-align:center">Résultats sauvegardés localement</div>
+      </div>
+    </div>
+
+    <div id="screen-question" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-info"><span id="q-counter"></span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="hat-wrap" id="q-hat" style="font-size:32px;margin-bottom:0.75rem">🎩</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div id="screen-result" class="screen">
+      <div class="result-header">
+        <div class="hat-wrap">🎩</div>
+        <div class="result-greeting" id="result-greeting"></div>
+        <div class="house-badge" id="result-badge"></div>
+        <div class="result-house-name" id="result-house-name"></div>
+        <div class="result-house-desc" id="result-house-desc"></div>
+      </div>
+      <hr class="divider">
+      <div class="section-label">Répartition par maison</div>
+      <div class="radar-canvas-wrap"><canvas id="radar-chart" width="260" height="260"></canvas></div>
+      <div id="score-bars"></div>
+      <hr class="divider">
+      <div class="char-card">
+        <div class="section-label">Le personnage qui te ressemble le plus</div>
+        <div class="char-name" id="char-name"></div>
+        <div class="char-desc" id="char-desc"></div>
+        <div class="char-traits" id="char-traits"></div>
+      </div>
+      <div class="share-box" onclick="copyShare()"><div id="share-text"></div><div class="share-hint">Clique pour copier et partager 🔗</div></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="viewLeaderboard()">🏆 Classement</button>
+        <button class="btn-secondary" onclick="restart()">↺ Recommencer</button>
+      </div>
+    </div>
+
+    <div id="screen-leaderboard" class="screen">
+      <div class="title-area">
+        <div style="font-size:36px;margin-bottom:0.5rem">🏆</div>
+        <h1>Tableau des maisons</h1>
+        <p class="subtitle">Tous les triés sur cet appareil</p>
+      </div>
+      <div id="lb-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem"></div>
+      <div class="section-label">Historique des triages</div>
+      <div id="lb-full-list"></div>
+      <div class="btn-row" style="margin-top:1.25rem">
+        <button class="btn-secondary" onclick="clearLeaderboard()">🗑 Effacer</button>
+        <button class="btn-secondary" onclick="restart()">← Retour</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="copied-toast" id="toast">✓ Copié !</div>
+
+<script>
+const MAISONS = {
+  "Gryffondor":{traits:["Courageux","Téméraire","Loyal","Noble"],couleur:"Rouge et Or",desc:"La maison des cœurs vaillants, fondée par Godric Gryffondor.",color:"#e85c3a",lightBg:"rgba(232,92,58,0.15)",barColor:"#e85c3a"},
+  "Serdaigle":{traits:["Intelligent","Créatif","Curieux","Analytique"],couleur:"Bleu et Bronze",desc:"La maison des esprits brillants, fondée par Rowena Serdaigle.",color:"#4a9fe0",lightBg:"rgba(74,159,224,0.15)",barColor:"#4a9fe0"},
+  "Poufsouffle":{traits:["Loyal","Patient","Juste","Empathique"],couleur:"Jaune et Noir",desc:"La maison des âmes généreuses, fondée par Helga Poufsouffle.",color:"#e8b840",lightBg:"rgba(232,184,64,0.15)",barColor:"#e8b840"},
+  "Serpentard":{traits:["Ambitieux","Rusé","Déterminé","Stratège"],couleur:"Vert et Argent",desc:"La maison des grands ambitieux, fondée par Salazar Serpentard.",color:"#3dba80",lightBg:"rgba(61,186,128,0.15)",barColor:"#3dba80"}
+};
+const PERSONNAGES = {
+  "Gryffondor":[{nom:"Harry Potter",traits:["Courageux","Loyal","Impulsif","Protecteur"],desc:"Le garçon qui a survécu, prêt à tout pour ses proches."},{nom:"Hermione Granger",traits:["Brillante","Déterminée","Juste","Courageuse"],desc:"La meilleure élève de Poudlard, qui n'hésite jamais face au danger."},{nom:"Ron Weasley",traits:["Loyal","Drôle","Fidèle","Courageux"],desc:"Meilleur ami indéfectible, courageux quand ça compte vraiment."},{nom:"Neville Londubat",traits:["Timide","Persévérant","Loyal","Héroïque"],desc:"Le héros inattendu, dont le courage se révèle au fil du temps."}],
+  "Serdaigle":[{nom:"Luna Lovegood",traits:["Rêveuse","Originale","Intuitive","Ouverte d'esprit"],desc:"Elle voit le monde différemment et elle a souvent raison."},{nom:"Cho Chang",traits:["Émotive","Intelligente","Loyale","Sensible"],desc:"Brillante élève et joueuse de Quidditch aux émotions profondes."},{nom:"Filius Flitwick",traits:["Précis","Enthousiaste","Pédagogue","Passionné"],desc:"Le meilleur prof de Sortilèges, petit mais impressionnant."},{nom:"Ollivander",traits:["Mystérieux","Érudit","Méticuleux","Fasciné par la magie"],desc:"Le gardien des secrets des baguettes, mémoire vivante de la magie."}],
+  "Poufsouffle":[{nom:"Nymphadora Tonks",traits:["Enthousiaste","Loyale","Maladroite","Déterminée"],desc:"Auror intrépide avec un don pour la métamorphose et les gaffes."},{nom:"Cedric Diggory",traits:["Noble","Fair-play","Courageux","Apprécié de tous"],desc:"Le champion idéal : brillant, juste, et toujours bienveillant."},{nom:"Pomona Chourave",traits:["Patiente","Bienveillante","Travailleuse","Discrète"],desc:"La meilleure prof de Botanique, qui croit en chacun de ses élèves."},{nom:"Newt Scamander",traits:["Empathique","Doux","Passionné","Anticonformiste"],desc:"Il préfère les créatures magiques aux gens et il a souvent raison."}],
+  "Serpentard":[{nom:"Drago Malefoy",traits:["Ambitieux","Arrogant","Stratège","Loyal envers les siens"],desc:"Élevé dans l'élite, il apprend à son propre rythme ce que valeur signifie."},{nom:"Severus Rogue",traits:["Complexe","Loyal en secret","Intelligent","Froid"],desc:"Le prof le plus énigmatique : ses motivations restent longtemps un mystère."},{nom:"Narcissa Malefoy",traits:["Protectrice","Stratège","Déterminée","Pragmatique"],desc:"Elle sacrifierait tout pour son fils, y compris trahir Voldemort."},{nom:"Horace Slughorn",traits:["Opportuniste","Cultivé","Charmeur","Nostalgique"],desc:"Il collectionne les talents comme d'autres collectionnent les trophées."}]
+};
+const QUESTIONS=[{texte:"Q1 – Face à un inconnu en difficulté dans la rue, tu...",choix:["Interviens immédiatement, sans réfléchir","Analyses la situation avant d'agir","Appelles quelqu'un de plus qualifié et restes présent","Évalues si tu peux en tirer quelque chose avant d'aider"],pts:{A:{G:3,Se:0,P:1,Sp:0},B:{G:0,Se:3,P:1,Sp:1},C:{G:1,Se:1,P:3,Sp:0},D:{G:0,Se:1,P:0,Sp:3}}},{texte:"Q2 – Ton groupe doit choisir un chef de projet. Tu...",choix:["Te proposes immédiatement, tu n'as pas peur du rôle","Suggères de définir d'abord une méthode de travail claire","T'assures que tout le monde se sent inclus avant de décider","Proposes un plan qui te donne un avantage stratégique"],pts:{A:{G:3,Se:1,P:0,Sp:2},B:{G:0,Se:3,P:1,Sp:1},C:{G:1,Se:0,P:3,Sp:0},D:{G:0,Se:2,P:0,Sp:3}}},{texte:"Q3 – Quelle matière préférerais-tu étudier à Poudlard ?",choix:["Défense contre les forces du Mal – pour être prêt au combat","Astronomie – comprendre l'univers dans sa globalité","Soins aux créatures magiques – j'adore les animaux et la nature","Potions – la précision et les résultats concrets m'attirent"],pts:{A:{G:3,Se:1,P:0,Sp:1},B:{G:0,Se:3,P:1,Sp:0},C:{G:0,Se:0,P:3,Sp:0},D:{G:1,Se:2,P:0,Sp:3}}},{texte:"Q4 – Un ami te confie un secret compromettant. Tu...",choix:["Ne l'utilises jamais, même sous pression : ta parole est sacrée","Gardes le secret mais t'interroges sur ses implications","T'assures d'abord que ton ami va bien avant toute autre considération","Gardes le pour toi… pour l'instant. On ne sait jamais."],pts:{A:{G:3,Se:0,P:2,Sp:0},B:{G:0,Se:3,P:1,Sp:1},C:{G:1,Se:0,P:3,Sp:0},D:{G:0,Se:1,P:0,Sp:3}}},{texte:"Q5 – Tu trouves un livre ancien et mystérieux. Tu...",choix:["L'ouvres sans attendre : l'aventure commence ici","Le lis méthodiquement du début à la fin","Le montres d'abord à quelqu'un de confiance","Vérifies d'abord s'il a de la valeur ou un usage stratégique"],pts:{A:{G:3,Se:1,P:0,Sp:1},B:{G:0,Se:3,P:1,Sp:1},C:{G:1,Se:0,P:3,Sp:0},D:{G:0,Se:2,P:0,Sp:3}}},{texte:"Q6 – Comment tes amis te décriraient-ils en un mot ?",choix:["Intrépide","Curieux","Fiable","Déterminé"],pts:{A:{G:3,Se:0,P:0,Sp:1},B:{G:0,Se:3,P:1,Sp:1},C:{G:1,Se:0,P:3,Sp:0},D:{G:1,Se:1,P:0,Sp:3}}},{texte:"Q7 – Tu échoues à un examen important. Ta réaction ?",choix:["Tu es déçu mais tu te relèves : l'échec ne te définit pas","Tu analyses tes erreurs point par point avant de recommencer","Tu cherches du soutien chez tes proches et tu y retournes ensemble","Tu identifies ce qui a cloché et tu construis une meilleure stratégie"],pts:{A:{G:3,Se:1,P:1,Sp:1},B:{G:0,Se:3,P:1,Sp:2},C:{G:0,Se:0,P:3,Sp:0},D:{G:1,Se:2,P:0,Sp:3}}},{texte:"Q8 – Quelle qualité est, selon toi, la plus précieuse ?",choix:["Le courage","La sagesse","La loyauté","L'ambition"],pts:{A:{G:3,Se:0,P:1,Sp:0},B:{G:0,Se:3,P:0,Sp:1},C:{G:1,Se:0,P:3,Sp:0},D:{G:0,Se:1,P:0,Sp:3}}},{texte:"Q9 – Tu dois choisir entre deux chemins dans une forêt sombre. Tu...",choix:["Prends le chemin le plus court, peu importe le danger","Observes les indices (mousse, étoiles, empreintes) pour décider","Attends qu'un autre voyageur passe pour ne pas y aller seul","Choisis le chemin le moins fréquenté : moins de compétition"],pts:{A:{G:3,Se:0,P:0,Sp:1},B:{G:0,Se:3,P:1,Sp:1},C:{G:0,Se:0,P:3,Sp:0},D:{G:1,Se:1,P:0,Sp:3}}},{texte:"Q10 – Quelle est ta vision de la réussite ?",choix:["Avoir protégé ceux que j'aime et défendu mes valeurs","Avoir compris le monde et contribué à la connaissance","Avoir rendu les autres heureux autour de moi","Avoir atteint mes objectifs malgré les obstacles"],pts:{A:{G:3,Se:0,P:2,Sp:0},B:{G:0,Se:3,P:1,Sp:0},C:{G:0,Se:0,P:3,Sp:0},D:{G:1,Se:1,P:0,Sp:3}}},{texte:"Q11 – On te demande de faire quelque chose d'injuste pour sauver un projet. Tu...",choix:["Refuses catégoriquement : tes principes ne sont pas négociables","Cherches une troisième voie qui évite le compromis moral","En parles à toute l'équipe avant de décider quoi que ce soit","L'acceptes si le résultat final en vaut la peine"],pts:{A:{G:3,Se:1,P:1,Sp:0},B:{G:1,Se:3,P:1,Sp:1},C:{G:0,Se:0,P:3,Sp:0},D:{G:0,Se:1,P:0,Sp:3}}},{texte:"Q12 – Ton animal de compagnie idéal à Poudlard ?",choix:["Un griffon miniature : puissant et rare","Un hibou : intelligent et autonome","Un chat : doux, fidèle, discret","Un serpent : fascinant et mal compris"],pts:{A:{G:3,Se:0,P:0,Sp:1},B:{G:0,Se:3,P:0,Sp:1},C:{G:0,Se:0,P:3,Sp:0},D:{G:0,Se:1,P:0,Sp:3}}},{texte:"Q13 – Lors d'un débat, tu as tendance à...",choix:["Défendre ta position avec fougue, même seul contre tous","Argumenter avec des faits et de la logique","Écouter tout le monde avant d'exprimer ton avis","Identifier les points faibles de l'adversaire et les exploiter"],pts:{A:{G:3,Se:0,P:0,Sp:2},B:{G:0,Se:3,P:0,Sp:2},C:{G:0,Se:1,P:3,Sp:0},D:{G:1,Se:1,P:0,Sp:3}}},{texte:"Q14 – Si tu pouvais maîtriser un art magique, ce serait...",choix:["La métamorphose : devenir n'importe quoi, n'importe quand","La Légilimancie : lire dans les esprits","La guérison magique : soigner ceux qui souffrent","L'Occlumency : protéger tes pensées des autres"],pts:{A:{G:2,Se:1,P:1,Sp:1},B:{G:0,Se:3,P:0,Sp:2},C:{G:0,Se:0,P:3,Sp:0},D:{G:1,Se:2,P:0,Sp:3}}},{texte:"Q15 – Le Miroir du Rised te montre ton désir le plus profond. Tu vois...",choix:["Toi, au centre d'une victoire épique, entouré de tes alliés","Toi, devant une bibliothèque infinie que tu as enfin le temps de lire","Toi, entouré de tous ceux que tu aimes, dans la paix","Toi, au sommet, reconnu et respecté pour ce que tu as accompli"],pts:{A:{G:3,Se:0,P:1,Sp:1},B:{G:0,Se:3,P:1,Sp:0},C:{G:1,Se:0,P:3,Sp:0},D:{G:0,Se:1,P:0,Sp:3}}}];
+
+const KEY=["G","Se","P","Sp"];
+const HOUSE_KEY={G:"Gryffondor",Se:"Serdaigle",P:"Poufsouffle",Sp:"Serpentard"};
+const LS_KEY="choixpeau_results";
+let currentQ=0,scores={G:0,Se:0,P:0,Sp:0},userName="";
+
+(function(){const s=document.getElementById("stars");for(let i=0;i<40;i++){const d=document.createElement("div");d.className="star";d.style.left=Math.random()*100+"%";d.style.top=Math.random()*100+"%";d.style.animationDelay=(Math.random()*3)+"s";d.style.animationDuration=(2+Math.random()*2)+"s";s.appendChild(d);}})();
+
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
+function getResults(){try{return JSON.parse(localStorage.getItem(LS_KEY))||[];}catch(e){return[];}}
+function saveResult(r){const all=getResults();all.unshift(r);if(all.length>50)all.length=50;localStorage.setItem(LS_KEY,JSON.stringify(all));}
+
+function renderWelcomeLB(){
+  const all=getResults();
+  const lbSection=document.getElementById("lb-section");
+  if(all.length===0){lbSection.style.display="none";return;}
+  lbSection.style.display="block";
+  const list=document.getElementById("lb-list");
+  list.innerHTML=all.slice(0,5).map(r=>{const h=MAISONS[r.house];return`<div class="lb-row"><span class="lb-name">${r.name}</span><span class="lb-badge" style="background:${h.lightBg};color:${h.color}">${r.house}</span></div>`;}).join("")+(all.length>5?`<div style="font-size:11px;color:#5a5a7a;margin-top:6px;text-align:right">+${all.length-5} autres</div>`:"");
+}
+
+function startQuiz(){
+  userName=document.getElementById("user-name").value.trim()||"Anonyme";
+  scores={G:0,Se:0,P:0,Sp:0};currentQ=0;
+  showScreen("screen-question");renderQuestion();
+}
+
+function renderQuestion(){
+  const q=QUESTIONS[currentQ];
+  const total=QUESTIONS.length;
+  const hat=document.getElementById("q-hat");
+  hat.classList.add("hat-thinking");
+  setTimeout(()=>hat.classList.remove("hat-thinking"),600);
+  document.getElementById("progress-fill").style.width=((currentQ/total)*100)+"%";
+  document.getElementById("q-counter").textContent="Question "+(currentQ+1)+" / "+total;
+  document.getElementById("q-text").textContent=q.texte;
+  const container=document.getElementById("choices");
+  container.innerHTML="";
+  ["A","B","C","D"].forEach((l,i)=>{
+    const btn=document.createElement("button");
+    btn.className="choice-btn";btn.textContent=l+". "+q.choix[i];
+    btn.onclick=()=>selectAnswer(l,btn);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(letter,btn){
+  document.querySelectorAll(".choice-btn").forEach(b=>{b.classList.remove("selected");b.onclick=null;});
+  btn.classList.add("selected");
+  const pts=QUESTIONS[currentQ].pts[letter];
+  Object.keys(pts).forEach(k=>{scores[k]+=pts[k];});
+  setTimeout(()=>{currentQ++;if(currentQ<QUESTIONS.length)renderQuestion();else showResult();},320);
+}
+
+function showResult(){
+  const winner=KEY.reduce((a,b)=>scores[a]>scores[b]?a:b);
+  const houseName=HOUSE_KEY[winner];
+  const house=MAISONS[houseName];
+  const total=KEY.reduce((s,k)=>s+scores[k],0);
+  const pcts={};KEY.forEach(k=>pcts[k]=total>0?Math.round((scores[k]/total)*100):0);
+
+  document.getElementById("result-greeting").textContent="Le Choixpeau a décidé, "+userName+" !";
+  const badge=document.getElementById("result-badge");
+  badge.textContent=houseName;badge.style.background=house.lightBg;badge.style.color=house.color;badge.style.border="1px solid "+house.color+"55";
+  document.getElementById("result-house-name").textContent=houseName;
+  document.getElementById("result-house-desc").textContent=house.desc;
+
+  setTimeout(()=>drawRadar(pcts),200);
+
+  const barsDiv=document.getElementById("score-bars");
+  barsDiv.innerHTML=KEY.map(k=>{const hn=HOUSE_KEY[k];const h=MAISONS[hn];return`<div class="score-row"><div class="score-label-row"><span class="score-label">${hn}</span><span class="score-pct">${scores[k]} pts · ${pcts[k]}%</span></div><div class="score-track"><div class="score-fill" style="width:0%;background:${h.barColor}" data-pct="${pcts[k]}"></div></div></div>`;}).join("");
+
+  const chars=PERSONNAGES[houseName];
+  const charIdx=Math.min(Math.floor((scores[winner]/(total||1))*chars.length),chars.length-1);
+  const char=chars[charIdx]||chars[0];
+  document.getElementById("char-name").textContent=char.nom;
+  document.getElementById("char-desc").textContent=char.desc;
+  document.getElementById("char-traits").innerHTML=char.traits.map(t=>`<span class="trait-pill">${t}</span>`).join("");
+
+  const shareStr="🎩 Le Choixpeau m'a trié !\n\nJe suis "+houseName+" — "+house.desc+"\nMon personnage : "+char.nom+"\n\nRépartition :\n"+KEY.map(k=>HOUSE_KEY[k]+": "+pcts[k]+"%").join(" · ");
+  document.getElementById("share-text").textContent=shareStr;
+
+  saveResult({name:userName,house:houseName,char:char.nom,scores:{...scores},date:new Date().toLocaleDateString("fr-FR")});
+  showScreen("screen-result");
+  setTimeout(()=>{document.querySelectorAll(".score-fill").forEach(el=>{el.style.width=el.dataset.pct+"%";});},150);
+}
+
+function drawRadar(pcts){
+  const canvas=document.getElementById("radar-chart");
+  const ctx=canvas.getContext("2d");
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-30;
+  ctx.clearRect(0,0,W,H);
+  const labels=["Gryffondor","Serdaigle","Poufsouffle","Serpentard"];
+  const keys=["G","Se","P","Sp"];
+  const colors=["#e85c3a","#4a9fe0","#e8b840","#3dba80"];
+  const angles=labels.map((_,i)=>(i/labels.length)*Math.PI*2-Math.PI/2);
+  for(let r=0.25;r<=1;r+=0.25){ctx.beginPath();angles.forEach((a,i)=>{const x=cx+Math.cos(a)*R*r,y=cy+Math.sin(a)*R*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.strokeStyle="rgba(255,255,255,0.08)";ctx.lineWidth=1;ctx.stroke();}
+  angles.forEach(a=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle="rgba(255,255,255,0.08)";ctx.stroke();});
+  ctx.beginPath();angles.forEach((a,i)=>{const val=(pcts[keys[i]]||0)/100,x=cx+Math.cos(a)*R*val,y=cy+Math.sin(a)*R*val;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.fillStyle="rgba(127,119,221,0.25)";ctx.fill();ctx.strokeStyle="#7f77dd";ctx.lineWidth=2;ctx.stroke();
+  angles.forEach((a,i)=>{const val=(pcts[keys[i]]||0)/100,dx=cx+Math.cos(a)*R*val,dy=cy+Math.sin(a)*R*val;ctx.beginPath();ctx.arc(dx,dy,4,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();const lx=cx+Math.cos(a)*(R+18),ly=cy+Math.sin(a)*(R+18);ctx.fillStyle=colors[i];ctx.font="bold 11px -apple-system,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(labels[i].substring(0,4)+".",lx,ly);});
+}
+
+function copyShare(){
+  const text=document.getElementById("share-text").textContent;
+  navigator.clipboard.writeText(text).then(()=>{const t=document.getElementById("toast");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000);});
+}
+
+function viewLeaderboard(){
+  const all=getResults();
+  const counts={Gryffondor:0,Serdaigle:0,Poufsouffle:0,Serpentard:0};
+  all.forEach(r=>counts[r.house]++);
+  document.getElementById("lb-stats").innerHTML=Object.keys(counts).map(hn=>{const h=MAISONS[hn];return`<div style="background:${h.lightBg};border:1px solid ${h.color}44;border-radius:10px;padding:10px 12px;text-align:center"><div style="font-size:20px;font-weight:600;color:${h.color}">${counts[hn]}</div><div style="font-size:12px;color:${h.color};opacity:0.8">${hn}</div></div>`;}).join("");
+  const listDiv=document.getElementById("lb-full-list");
+  listDiv.innerHTML=all.length===0?`<div class="lb-empty">Personne n'a encore été trié ici.</div>`:all.map(r=>{const h=MAISONS[r.house];return`<div class="lb-row"><div><span class="lb-name">${r.name}</span><br><span class="lb-meta">${r.char} · ${r.date}</span></div><span class="lb-badge" style="background:${h.lightBg};color:${h.color}">${r.house}</span></div>`;}).join("");
+  showScreen("screen-leaderboard");
+}
+
+function clearLeaderboard(){if(confirm("Effacer tout l'historique ?")){localStorage.removeItem(LS_KEY);restart();}}
+function restart(){renderWelcomeLB();showScreen("screen-welcome");}
+document.getElementById("user-name").addEventListener("keydown",e=>{if(e.key==="Enter")startQuiz();});
+renderWelcomeLB();
+</script>
+</body>
+</html>
